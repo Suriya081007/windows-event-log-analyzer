@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Event Log Analyzer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header>
+    <p class="eyebrow">SOC MINI PROJECT</p>
+    <h1>Windows Event<br>Log Analyzer</h1>
+    <p class="subtitle">Load Windows security events, spot failed-login bursts and high-risk activity, and export a simple incident report.</p>
+    <div class="actions">
+      <button id="sampleBtn" type="button">Load sample logs</button>
+      <label class="upload">Upload CSV / JSON<input id="fileInput" type="file" accept=".csv,.json" hidden></label>
+      <button id="exportBtn" type="button" class="secondary" disabled>Export report</button>
+    </div>
+    <p class="hint">CSV columns: timestamp,event_id,user,ip,computer,message</p>
+  </header>
+
+  <section class="stats">
+    <article><strong id="totalStat">0</strong><span>Total events</span></article>
+    <article><strong id="failedStat">0</strong><span>Failed logins</span></article>
+    <article><strong id="alertStat">0</strong><span>Security alerts</span></article>
+    <article><strong id="ipStat">0</strong><span>Unique IPs</span></article>
+  </section>
+
+  <section class="panel">
+    <h2>Detected alerts</h2>
+    <div id="alerts" class="alerts"><p class="empty">Load the sample logs to see detection rules in action.</p></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Events</h2>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Search user, IP, event ID...">
+        <select id="severityFilter">
+          <option value="all">All severities</option>
+          <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Event ID</th><th>User</th><th>IP</th><th>Computer</th><th>Severity</th><th>Message</th></tr></thead>
+        <tbody id="eventBody"><tr><td colspan="7" class="empty">No events loaded yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel rules">
+    <h2>Detection rules used</h2>
+    <ul>
+      <li><strong>4625</strong> repeated failed logins from one user/IP → possible brute force</li>
+      <li><strong>1102</strong> audit log cleared → possible evidence tampering</li>
+      <li><strong>4720 / 4732</strong> new user or admin-group change → privilege risk</li>
+      <li><strong>4688</strong> suspicious PowerShell keywords → suspicious process</li>
+      <li><strong>7045</strong> new service installed → persistence check</li>
+    </ul>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
