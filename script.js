@@ -1,4 +1,7 @@
-const sampleEvents = [
+const makeEvents = rows => rows.map(([timestamp,event_id,user,ip,computer,message]) => ({timestamp,event_id,user,ip,computer,message}));
+
+const sampleScenarios = [
+  { name: 'Brute-force attack', events: makeEvents([
   ['2026-12-22 09:01:12',4624,'suriya','192.168.1.24','SOC-PC-01','Successful logon'],
   ['2026-12-22 09:04:03',4625,'admin','203.0.113.45','SOC-PC-01','Failed logon - bad password'],
   ['2026-12-22 09:04:19',4625,'admin','203.0.113.45','SOC-PC-01','Failed logon - bad password'],
@@ -14,7 +17,31 @@ const sampleEvents = [
   ['2026-12-22 09:17:01',1102,'support01','203.0.113.45','SOC-PC-01','Audit log was cleared'],
   ['2026-12-22 09:20:10',4624,'priya','192.168.1.31','HR-PC-04','Successful logon'],
   ['2026-12-22 09:22:18',4625,'priya','192.168.1.31','HR-PC-04','Failed logon - bad password']
-].map(([timestamp,event_id,user,ip,computer,message]) => ({timestamp,event_id,user,ip,computer,message}));
+]) },
+  { name: 'Normal office day', events: makeEvents([
+    ['2026-12-22 08:58:10',4624,'suriya','192.168.1.24','SOC-PC-01','Successful logon'],
+    ['2026-12-22 09:02:44',4624,'priya','192.168.1.31','HR-PC-04','Successful logon'],
+    ['2026-12-22 09:15:03',4625,'arun','192.168.1.42','DEV-PC-02','Failed logon - bad password'],
+    ['2026-12-22 09:15:29',4624,'arun','192.168.1.42','DEV-PC-02','Successful logon'],
+    ['2026-12-22 11:30:12',4688,'suriya','192.168.1.24','SOC-PC-01','Process created: chrome.exe'],
+    ['2026-12-22 13:05:40',4624,'meena','192.168.1.55','FIN-PC-03','Successful logon']
+  ]) },
+  { name: 'Suspicious insider activity', events: makeEvents([
+    ['2026-12-22 22:41:08',4624,'karthik','192.168.1.77','FIN-PC-03','Successful logon outside office hours'],
+    ['2026-12-22 22:44:19',4720,'karthik','192.168.1.77','FIN-PC-03','New user account created: backup_admin'],
+    ['2026-12-22 22:45:02',4732,'karthik','192.168.1.77','FIN-PC-03','User backup_admin added to Administrators group'],
+    ['2026-12-22 22:49:36',4688,'backup_admin','192.168.1.77','FIN-PC-03','Process created: powershell.exe -ExecutionPolicy Bypass hidden'],
+    ['2026-12-22 22:53:11',1102,'backup_admin','192.168.1.77','FIN-PC-03','Audit log was cleared']
+  ]) },
+  { name: 'Malware persistence attempt', events: makeEvents([
+    ['2026-12-22 15:12:05',4624,'divya','192.168.1.63','LAB-PC-05','Successful logon'],
+    ['2026-12-22 15:18:47',4688,'divya','192.168.1.63','LAB-PC-05','Process created: powershell.exe download from unknown server'],
+    ['2026-12-22 15:20:14',7045,'SYSTEM','-','LAB-PC-05','New service installed: WindowsUpdateHelper'],
+    ['2026-12-22 15:24:59',4625,'divya','198.51.100.23','LAB-PC-05','Failed logon - bad password'],
+    ['2026-12-22 15:25:20',4625,'divya','198.51.100.23','LAB-PC-05','Failed logon - bad password']
+  ]) }
+];
+let sampleIndex = 0;
 
 let events = [];
 let alerts = [];
@@ -116,7 +143,16 @@ function parseCsv(text) {
   });
 }
 
-$('#sampleBtn').addEventListener('click', () => loadEvents(sampleEvents));
+$('#sampleBtn').addEventListener('click', () => {
+  const scenario = sampleScenarios[sampleIndex % sampleScenarios.length];
+  sampleIndex += 1;
+  loadEvents(scenario.events);
+  $('#sampleBtn').textContent = `Load next sample: ${sampleScenarios[sampleIndex % sampleScenarios.length].name}`;
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = `Showing sample scenario: ${scenario.name}`;
+  $('#alerts').prepend(note);
+});
 $('#fileInput').addEventListener('change', async event => {
   const file = event.target.files[0];
   if (!file) return;
